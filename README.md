@@ -1,3 +1,4 @@
 # AI Code Review Bot
 
-An AI bot that reviews pull requests.
+A bot that sends a git diff to an LLM (Claude) and posts structured review comments on GitHub pull requests.
+
