@@ -1,25 +1,38 @@
 import requests
+import json
 
 from diff_reader import get_diff
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "qwen2.5-coder:3b"
+SYSTEM_PROMPT = (
+    "You are a code reviewer. Review the following git diff. "
+    "Point out any bugs, security issues, or unclear names. "
+    "Answer only in JSON using this format: "
+    '{"comments": [{"severity": "low", "file": "<file path from the diff>", "comment": "<your review>"}]}. '
+    'Severity must be one of "low", "medium", or "high". '
+    'The "file" field must be a real file path that appears in the diff.'
+)
 
 
-def review_diff(diff: str) -> str:
-    """Send a diff to the LLM and return its review as text."""
+def review_diff(diff: str) -> list[dict]:
+    """Send a diff to the LLM and return its review comments as a list of dicts."""
 
     payload = {
         "model": MODEL,
         "messages": [
-            {"role": "system", "content": "You are a code reviewer. Review the following git diff. Point out any bugs, security issues, or unclear names. Keep your answer short."},
+            {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": diff}
         ],
-        "stream": False
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": 0}
     }
     
     response = requests.post(OLLAMA_URL, json=payload)
-    return response.json()["message"]["content"]
+    content = response.json()["message"]["content"]
+    result = json.loads(content)
+    return result["comments"]
 
 
 if __name__ == "__main__":
