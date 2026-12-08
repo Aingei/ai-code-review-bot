@@ -28,8 +28,12 @@ def review_diff(diff: str) -> list[dict]:
         "format": "json",
         "options": {"temperature": 0}
     }
-    
-    response = requests.post(OLLAMA_URL, json=payload)
+    try:
+        response = requests.post(OLLAMA_URL, json=payload, timeout=60)
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError("Cannot connect to Ollama. Is it running?")
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Ollama did not respond in time.")
     content = response.json()["message"]["content"]
     result = json.loads(content)
     return result["comments"]
