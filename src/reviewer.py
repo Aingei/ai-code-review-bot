@@ -35,8 +35,11 @@ def review_diff(diff: str) -> list[dict]:
     except requests.exceptions.Timeout:
         raise RuntimeError("Ollama did not respond in time.")
     content = response.json()["message"]["content"]
-    result = json.loads(content)
-    return result["comments"]
+    try:
+        result = json.loads(content)
+        return result["comments"]
+    except (json.JSONDecodeError, KeyError):
+        raise RuntimeError(f"LLM returned an unexpected format: {content}")
 
 
 if __name__ == "__main__":
