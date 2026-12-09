@@ -3,6 +3,7 @@ import json
 
 from diff_reader import get_diff
 
+MAX_DIFF_CHARS = 1500
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "qwen2.5-coder:3b"
 SYSTEM_PROMPT = (
@@ -18,6 +19,9 @@ SYSTEM_PROMPT = (
 def review_diff(diff: str) -> list[dict]:
     """Send a diff to the LLM and return its review comments as a list of dicts."""
 
+    if len(diff) > MAX_DIFF_CHARS:
+        raise RuntimeError(f"Diff is too large ({len(diff)} chars, limit is {MAX_DIFF_CHARS}). Split your changes into smaller commits.")
+        
     payload = {
         "model": MODEL,
         "messages": [
@@ -28,12 +32,19 @@ def review_diff(diff: str) -> list[dict]:
         "format": "json",
         "options": {"temperature": 0}
     }
-    
-    response = requests.post(OLLAMA_URL, json=payload)
+    try:
+        response = requests.post(OLLAMA_URL, json=payload, timeout=60)
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError("Cannot connect to Ollama. Is it running?")
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Ollama did not respond in time.")
     content = response.json()["message"]["content"]
-    result = json.loads(content)
-    return result["comments"]
-
+    try:
+        result = json.loads(content)
+        return result["comments"]
+    except (json.JSONDecodeError, KeyError):
+        raise RuntimeError(f"LLM returned an unexpected format: {content}")
+    
 
 if __name__ == "__main__":
     print(review_diff(get_diff()))
