@@ -7,3 +7,7 @@ __pycache__/
 
 # Personal notes
 CLAUDE.md
+
+learn.md
+
+.pytest_cache/
