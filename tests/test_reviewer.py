@@ -1,7 +1,8 @@
 import json
-import requests
-import pytest
 from unittest.mock import patch
+
+import pytest
+import requests
 
 from reviewer import review_diff
 
