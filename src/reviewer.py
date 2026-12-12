@@ -1,5 +1,6 @@
-import requests
 import json
+
+import requests
 
 from diff_reader import get_diff
 
