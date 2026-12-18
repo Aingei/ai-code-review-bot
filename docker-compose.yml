@@ -1,0 +1,7 @@
+services:
+  reviewer-api:
+    build: .
+    container_name: reviewer-api
+    network_mode: host
+    environment:
+      - OLLAMA_URL=http://127.0.0.1:11434/api/chat
