@@ -11,3 +11,7 @@ CLAUDE.md
 learn.md
 
 .pytest_cache/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*

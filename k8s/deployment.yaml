@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reviewer-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: reviewer-api
+  template:
+    metadata:
+      labels:
+        app: reviewer-api
+    spec:
+      containers:
+          - name: reviewer-api
+            image: ai-code-reviewer:v1
+            imagePullPolicy: Never
+            ports:
+                - containerPort: 8000
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "128Mi"
+              limits:
+                cpu: "500m"
+                memory: "512Mi"
+            livenessProbe:
+              httpGet:
+                path: /docs
+                port: 8000
+              initialDelaySeconds: 10
+              periodSeconds: 15
+            readinessProbe:
+              httpGet:
+                path: /docs
+                port: 8000
+              initialDelaySeconds: 5
+              periodSeconds: 10
+            env:
+                - name: OLLAMA_URL
+                  value: "http://host.docker.internal:11434/api/chat"
+            envFrom:
+                - configMapRef:
+                    name: reviewer-api-config
+                - secretRef:
+                    name: reviewer-api-secret
