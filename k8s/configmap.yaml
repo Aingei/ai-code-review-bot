@@ -5,8 +5,3 @@ metadata:
 data:
   APP_ENV: "production"
   LOG_LEVEL: "info"
-envFrom:
-  configMapRef:
-  name: special-config
-
-  restartPolicy: Never
