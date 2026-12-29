@@ -50,4 +50,4 @@ def review_diff(diff: str) -> list[dict]:
     
 
 if __name__ == "__main__":
-    print(review_diff(get_diff()))
+    print(review_diff(get_diff("main")))
