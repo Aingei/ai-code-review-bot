@@ -1,0 +1,40 @@
+name: AI PR Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+            fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Load model
+        run: ollama pull qwen2.5-coder:3b
+        
+      - name: Run whole flow
+        env: 
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python src/pr_bot.py
+    
