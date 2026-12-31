@@ -5,7 +5,7 @@ import requests
 
 from diff_reader import get_diff
 
-MAX_DIFF_CHARS = 6000
+MAX_DIFF_CHARS = 8000
 # OLLAMA_URL = "http://localhost:11434/api/chat"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
 MODEL = "qwen2.5-coder:3b"
@@ -17,6 +17,25 @@ SYSTEM_PROMPT = (
     'Severity must be one of "low", "medium", or "high". '
     'The "file" field must be a real file path that appears in the diff.'
 )
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "comments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "severity": {"type": "string"},
+                    "file": {"type": "string"},
+                    "comment": {"type": "string"},
+                },
+                "required": ["severity", "file", "comment"],
+            },
+        }
+    },
+    "required": ["comments"],
+}
 
 
 def review_diff(diff: str) -> list[dict]:
@@ -32,11 +51,11 @@ def review_diff(diff: str) -> list[dict]:
             {"role": "user", "content": diff}
         ],
         "stream": False,
-        "format": "json",
-        "options": {"temperature": 0}
+        "format": REVIEW_SCHEMA,
+        "options": {"temperature": 0, "num_predict": 600}
     }
     try:
-        response = requests.post(OLLAMA_URL, json=payload, timeout=900)
+        response = requests.post(OLLAMA_URL, json=payload, timeout=300)
     except requests.exceptions.ConnectionError:
         raise RuntimeError("Cannot connect to Ollama. Is it running?")
     except requests.exceptions.Timeout:
