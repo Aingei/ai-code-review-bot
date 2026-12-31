@@ -5,7 +5,7 @@ import requests
 
 from diff_reader import get_diff
 
-MAX_DIFF_CHARS = 1500
+MAX_DIFF_CHARS = 6000
 # OLLAMA_URL = "http://localhost:11434/api/chat"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
 MODEL = "qwen2.5-coder:3b"

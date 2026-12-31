@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pytest
 import requests
 
-from reviewer import review_diff
+from reviewer import MAX_DIFF_CHARS, review_diff
 
 
 @patch("reviewer.requests.post")
@@ -55,7 +55,7 @@ def test_review_diff_invalid_json(mock_post):
 @patch("reviewer.requests.post")
 def test_review_diff_diff_too_large(mock_post):
 
-    long_diff = "a"*2000
+    long_diff = "a"*(MAX_DIFF_CHARS + 1)
 
     with pytest.raises(RuntimeError):
         review_diff(long_diff)
