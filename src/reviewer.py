@@ -36,7 +36,7 @@ def review_diff(diff: str) -> list[dict]:
         "options": {"temperature": 0}
     }
     try:
-        response = requests.post(OLLAMA_URL, json=payload, timeout=300)
+        response = requests.post(OLLAMA_URL, json=payload, timeout=900)
     except requests.exceptions.ConnectionError:
         raise RuntimeError("Cannot connect to Ollama. Is it running?")
     except requests.exceptions.Timeout:
